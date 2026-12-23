@@ -26,6 +26,7 @@ import {
   type LandingShortcutItem
 } from './landing-layout'
 import { appStoreActions } from '@/store/actions'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
 const ORCA_GITHUB_URL = 'https://github.com/stablyai/orca'
@@ -230,7 +231,7 @@ export default function Landing(): React.JSX.Element {
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   const hasProjects = repos.length > 0
   const hasGitHubProject = useMemo(() => hasGitHubBackedProject(repos), [repos])
-  const showGitHubSupportFooter = repos.length === 0 || hasGitHubProject
+  const showGitHubSupportFooter = !isCloudForgeEdition && (repos.length === 0 || hasGitHubProject)
 
   // Probe the active execution host, including remote runtimes.
   const { preflightIssues } = useLandingPreflightRuntime()

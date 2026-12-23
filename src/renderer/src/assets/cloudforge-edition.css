@@ -1,0 +1,36 @@
+/* CloudForge's violet for the web client it shows beside its canvas; only the main action, focus and selection carry it. */
+html[data-edition='cloudforge'] {
+  --primary: #5937d5;
+  --primary-foreground: #fff;
+  --ring: #8b73e8;
+  --accent: #efebfd;
+  --accent-foreground: #2c1a78;
+  --sidebar-primary: #5937d5;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #efebfd;
+  --sidebar-accent-foreground: #2c1a78;
+  --sidebar-ring: #8b73e8;
+  --worktree-sidebar: #f7f5fe;
+  --worktree-sidebar-accent: #e7e1fb;
+  --worktree-sidebar-accent-foreground: #2c1a78;
+  --worktree-sidebar-ring: #8b73e8;
+}
+
+html[data-edition='cloudforge'].dark {
+  --background: #101018;
+  --primary: #7c5cf0;
+  --primary-foreground: #fff;
+  --ring: #a18cf5;
+  --accent: #33294f;
+  --accent-foreground: #f1edff;
+  --sidebar: #17161f;
+  --sidebar-primary: #7c5cf0;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #2a2440;
+  --sidebar-accent-foreground: #f1edff;
+  --sidebar-ring: #a18cf5;
+  --worktree-sidebar: #1d1b28;
+  --worktree-sidebar-accent: #322a4b;
+  --worktree-sidebar-accent-foreground: #f1edff;
+  --worktree-sidebar-ring: #a18cf5;
+}

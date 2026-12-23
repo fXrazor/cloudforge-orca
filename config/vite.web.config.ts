@@ -48,6 +48,7 @@ export default defineConfig({
   ],
   define: {
     ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
+    ORCA_EDITION: JSON.stringify(process.env.ORCA_EDITION ?? ''),
     ...darkBuildDefines()
   },
   resolve: {

@@ -1,5 +1,7 @@
 import type React from 'react'
 import { cn } from '@/lib/class-names'
+import { CloudForgeIcon } from '@/lib/edition/CloudForgeIcon'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 import { getAgentCatalog, getAgentLabel } from '../../../lib/agent-catalog/agent-catalog'
 import { ClaudeIcon, DroidIcon, OpenAIIcon } from '@/components/status-bar/accounts/provider-icons'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
@@ -57,6 +59,9 @@ export function AgentIcon({
   }
   if (agent === 'grok') {
     return <GrokIcon size={size} className={className} />
+  }
+  if (agent === 'opencode2' && isCloudForgeEdition) {
+    return <CloudForgeIcon size={size} className={className} />
   }
   if (agent === 'opencode' || agent === 'opencode2') {
     return <OpenCodeIcon size={size} className={className} />
