@@ -10,14 +10,15 @@ the difference small so that new Orca versions can be merged.
 
 ## Build
 
-Node 24 and pnpm. `pnpm install`, `pnpm run build:packages`, then:
+Node 24 and pnpm. `pnpm install`, then:
 
 ```sh
-ORCA_EDITION=cloudforge node config/scripts/web-build/execution/run-vite-web-build.mjs
-node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs
+pnpm run build:cloudforge-agents
 ```
 
-CloudForge takes `out/orcad`, `out/runtimes` and `out/web` as its `cloudforge-agents` folder. Build on the system it is
-for, because the terminal add-on is native.
+It builds the web client with the edition and the server for the system it runs on, and puts both with Node, the
+licences and a manifest in `out/cloudforge-agents/<target>-<commit>`. Build on the system it is for, because the terminal
+add-on is native. CloudForge's packaging script takes that folder as `-AgentStudioDir`; a development build takes it as
+the setting `cloudforge.aiStudio.agentsPath`.
 
 Orca is MIT licensed, Copyright (c) Lovecast Inc. See `LICENSE`.
