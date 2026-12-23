@@ -22,6 +22,7 @@ import { openAppRailIntro } from '../../components/app-rail/intro/app-rail-intro
 import { useBotsEnabled, useHasBot } from '../../lib/bot-catalog'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { appStoreActions } from '@/store/actions'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 import { selectOnboardingSettled } from '@/store/onboarding/onboarding-settled-gate'
 
 export type OnboardingGate = ReturnType<typeof useOnboardingAndFeatureTips>
@@ -134,7 +135,8 @@ export function useOnboardingAndFeatureTips() {
   }, [actions, persistedUIReady])
 
   useEffect(() => {
-    if (!isMainWindow()) {
+    // CloudForge has its own first steps; Orca's tips describe its desktop app.
+    if (!isMainWindow() || isCloudForgeEdition) {
       return
     }
     if (persistedUIReady && settings?.experimentalAppRail === true) {

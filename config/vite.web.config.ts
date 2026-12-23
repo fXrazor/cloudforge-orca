@@ -48,6 +48,7 @@ export default defineConfig({
   ],
   define: {
     ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
+    ORCA_EDITION: JSON.stringify(process.env.ORCA_EDITION ?? ''),
     ...darkBuildDefines()
   },
   resolve: {
@@ -65,6 +66,7 @@ export default defineConfig({
     outDir: resolve('out/web'),
     emptyOutDir: true,
     reportCompressedSize: false,
+    license: process.env.ORCA_EDITION === 'cloudforge',
     chunkSizeWarningLimit: RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB,
     target: 'es2022',
     // Match Tailwind CSS v4's browser floor so Lightning CSS minify does not re-emit lab() fallbacks.

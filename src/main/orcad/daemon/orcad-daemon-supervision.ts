@@ -2,7 +2,8 @@
 import {
   disconnectDaemon,
   daemonOwnsFreshPersistentPtys,
-  readDaemonPidRecord
+  readDaemonPidRecord,
+  shutdownDaemon
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import { initDaemonPtyProvider } from '../../daemon/providers/lifecycle/daemon-provider-init'
 import { WINDOWS_DAEMON_STARTUP_TIMEOUT_MS } from '../../daemon/launch/daemon-launched-child-spawn'
@@ -59,7 +60,8 @@ export async function startOrcadDaemon(
   return { state: 'live', pid: readDaemonPidRecord()?.pid ?? null }
 }
 
-/** Disconnect only: shutdown would kill the daemon and its surviving PTYs. */
+/** Disconnect only: shutdown would kill the daemon and its surviving PTYs. An app that embeds orcad may
+ *  ask for that, so no agent keeps working after the app that shows it has gone. */
 export async function stopOrcadDaemon(): Promise<void> {
-  await disconnectDaemon()
+  await (process.env.ORCAD_END_TERMINALS_ON_STOP === '1' ? shutdownDaemon() : disconnectDaemon())
 }

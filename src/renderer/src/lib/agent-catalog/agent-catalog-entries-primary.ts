@@ -5,6 +5,7 @@ import {
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { translate } from '@/i18n/i18n'
+import { CLOUDFORGE_AGENT_NAME, isCloudForgeEdition } from '@/lib/edition/orca-edition'
 import type { AgentCatalogEntry } from './agent-catalog'
 
 /** Keep first-party entries separate from the community tail to stay within module budgets; buildAgentCatalogEntries preserves their order. */
@@ -50,7 +51,9 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
     },
     {
       id: 'opencode2',
-      label: translate('auto.lib.agent.catalog.opencode2_label', 'OpenCode 2'),
+      label: isCloudForgeEdition
+        ? CLOUDFORGE_AGENT_NAME
+        : translate('auto.lib.agent.catalog.opencode2_label', 'OpenCode 2'),
       cmd: 'opencode2',
       homepageUrl: 'https://opencode.ai/v2/docs/'
     },

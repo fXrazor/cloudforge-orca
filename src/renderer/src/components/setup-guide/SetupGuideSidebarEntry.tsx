@@ -5,6 +5,7 @@ import type { FeatureWallSetupStepId } from '../../../../shared/feature-educatio
 import type { FeatureWallSetupProgress } from '../feature-wall/setup/feature-wall-setup-progress'
 import { useSetupGuideProgress } from '../setup-guide/use-setup-guide-progress'
 import { appStoreActions } from '@/store/actions'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 
 const LazySetupGuideSidebarEntryBody = lazyWithRetry(
   () =>
@@ -39,7 +40,8 @@ export function SetupGuideSidebarEntry(): React.JSX.Element | null {
   const openModal = appStoreActions.openModal
   const activeModal = useAppStoreKey('activeModal')
   const persistedUIReady = useAppStoreKey('persistedUIReady')
-  const setupGuideSidebarDismissed = useAppStoreKey('setupGuideSidebarDismissed')
+  const setupGuideSidebarDismissed =
+    useAppStoreKey('setupGuideSidebarDismissed') || isCloudForgeEdition
   const setSetupGuideSidebarDismissed = appStoreActions.setSetupGuideSidebarDismissed
   // Warm progress before click so lazy modal mounting cannot change the displayed count.
   const setupProgress = useSetupGuideProgress(true, false, false)

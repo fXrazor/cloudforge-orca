@@ -10,6 +10,7 @@ import {
   normalizePRBotAuthorOverrides
 } from '../../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { readStoredWebRuntimeEnvironment } from '../../pairing/web-runtime-environment'
+import { editionSettings } from '../../../lib/edition/orca-edition'
 import * as prefNorm from './web-preference-normalization'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { followHostVoiceSettings } from '../agents/web-speech-api'
@@ -29,7 +30,7 @@ type SettingsResult = { settings: Partial<GlobalSettings> }
 
 export function getStoredSettings(): GlobalSettings {
   webRuntimeState.activeEnvironment ??= readStoredWebRuntimeEnvironment()
-  const defaults = { ...getDefaultSettings('~'), artifactSharingEnabled: false } // Host grants it.
+  const defaults = editionSettings({ ...getDefaultSettings('~'), artifactSharingEnabled: false }) // Host grants it.
   const rawStoredSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
   const hasStoredSettings = prefNorm.isStoredSettingsObject(rawStoredSettings)
   const stored = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})

@@ -5,6 +5,7 @@ import { AiVaultTabTitleSyncGate } from '../lib/agent-session/history/title-sync
 import { TerminalSessionNameSyncGate } from '../lib/agent-session/history/session-names/TerminalSessionNameSyncGate'
 import { SavedHostScopeWidenGate } from '../components/sidebar/worktree-list/listing/SavedHostScopeWidenGate'
 import { RemoteHostBrowserControlNoticeHost } from '../components/browser-pane/remote-host-control/RemoteHostBrowserControlNoticeHost'
+import { announceEditionReady } from '@/lib/edition/edition-host-bridge'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ActiveWorkspaceSyncGate } from './ActiveWorkspaceSyncGate'
 import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
@@ -61,6 +62,11 @@ const AgentListVerdictPublisher = lazy(
 /** Isolate high-churn subscriptions from App rendering; services outlive their consuming surfaces. */
 export function AppBackgroundServices(): React.JSX.Element {
   const workspaceSessionReady = useAppStoreKey('workspaceSessionReady')
+  useEffect(() => {
+    if (workspaceSessionReady) {
+      announceEditionReady('session')
+    }
+  }, [workspaceSessionReady])
   const dashboardPopoutEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.experimentalAgentDashboardPopout === true

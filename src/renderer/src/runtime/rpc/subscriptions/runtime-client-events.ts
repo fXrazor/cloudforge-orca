@@ -1,3 +1,4 @@
+import { announceEditionReady } from '@/lib/edition/edition-host-bridge'
 import type {
   RuntimeClientEvent,
   RuntimeClientEventStreamMessage
@@ -106,6 +107,7 @@ function handleRuntimeClientEventResponse(
   if (message.type === 'ready') {
     flushSleepDrops()
     onReady?.()
+    announceEditionReady('events')
     const hostId = toRuntimeExecutionHostId(environmentId)
     automaticAccountSwitchChanged.emit(hostId)
     emitMcpServersChangedWindowEvent(hostId)

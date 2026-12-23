@@ -2,6 +2,8 @@ import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
 import type { ShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import logo from '../../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
+import { CLOUDFORGE_EDITION_NAME, isCloudForgeEdition } from '@/lib/edition/orca-edition'
+import { CloudForgeIcon } from '@/lib/edition/CloudForgeIcon'
 
 export type LandingShortcutItem = {
   id: string
@@ -14,6 +16,18 @@ export const LANDING_ACTION_BUTTON_CLASS =
 
 export function LandingBrand(): React.JSX.Element {
   const t = useTranslate()
+  if (isCloudForgeEdition) {
+    return (
+      <>
+        <div className="flex items-center justify-center size-20 rounded-2xl @max-xs:size-12 @max-xs:rounded-xl bg-primary text-primary-foreground">
+          <CloudForgeIcon className="size-12 @max-xs:size-7" />
+        </div>
+        <h1 className="text-4xl @max-xs:text-xl font-bold text-foreground tracking-tight">
+          {CLOUDFORGE_EDITION_NAME}
+        </h1>
+      </>
+    )
+  }
   return (
     <>
       <div
