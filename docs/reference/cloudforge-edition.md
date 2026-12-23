@@ -21,4 +21,4 @@ licences and a manifest in `out/cloudforge-agents/<target>-<commit>`. Build on t
 add-on is native. CloudForge's packaging script takes that folder as `-AgentStudioDir`; a development build takes it as
 the setting `cloudforge.aiStudio.agentsPath`.
 
-Orca is MIT licensed, Copyright (c) Lovecast Inc. See `LICENSE`.
+Orca is MIT licensed, Copyright (c) Lovecast Inc. See [LICENSE](../../LICENSE).
