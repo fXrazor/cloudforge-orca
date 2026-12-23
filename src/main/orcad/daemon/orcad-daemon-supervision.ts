@@ -60,12 +60,8 @@ export async function startOrcadDaemon(
   return { state: 'live', pid: readDaemonPidRecord()?.pid ?? null }
 }
 
-// Read once and removed, so no terminal or nested server inherits it.
-const terminalsEndWithServer = process.env.ORCAD_END_TERMINALS_ON_STOP === '1'
-delete process.env.ORCAD_END_TERMINALS_ON_STOP
-
 /** Disconnect only: shutdown would kill the daemon and its surviving PTYs. An app that embeds orcad may
  *  ask for that, so no agent keeps working after the app that shows it has gone. */
 export async function stopOrcadDaemon(): Promise<void> {
-  await (terminalsEndWithServer ? shutdownDaemon() : disconnectDaemon())
+  await (process.env.ORCAD_END_TERMINALS_ON_STOP === '1' ? shutdownDaemon() : disconnectDaemon())
 }

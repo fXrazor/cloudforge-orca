@@ -23,7 +23,9 @@ function followHostTheme(initial: HostTheme): (theme: HostTheme) => void {
       value: (listener: EventListener) => list.removeEventListener('change', listener)
     }
   })
-  window.matchMedia = (query) => (query === DARK_QUERY ? (list as MediaQueryList) : native(query))
+  window.matchMedia = (query) =>
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every MediaQueryList member is defined on it above.
+    query === DARK_QUERY ? (list as MediaQueryList) : native(query)
   return (theme) => {
     if (theme === current) {
       return
