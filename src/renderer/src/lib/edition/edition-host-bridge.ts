@@ -70,12 +70,25 @@ function openLinksInHost(host: Window, hostOrigin: string): void {
   })
 }
 
+let announceReady: (() => void) | null = null
+const readyParts = new Set<'events' | 'session'>()
+
+/** Once the server's events arrive and the saved tabs are back, CloudForge brings its open architecture to the front. */
+export function announceEditionReady(part: 'events' | 'session'): void {
+  readyParts.add(part)
+  if (readyParts.size === 2) {
+    announceReady?.()
+    announceReady = null
+  }
+}
+
 export function installEditionHostBridge(): void {
   const host = window.parent
   const hostOrigin = window.location.ancestorOrigins?.[0]
   if (host === window || !hostOrigin) {
     return
   }
+  announceReady = () => host.postMessage({ type: 'cloudforge-agents-ready' }, hostOrigin)
   const initial = asTheme(new URLSearchParams(window.location.search).get('theme'))
   const setTheme = initial ? followHostTheme(initial) : null
   window.addEventListener('message', (event) => {
