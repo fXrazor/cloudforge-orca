@@ -89,7 +89,7 @@ async function notices() {
   }
   const line = '='.repeat(78)
   return [
-    `CloudForge Agent Studio is built from Orca (https://github.com/stablyai/orca), MIT License:\n\n${readFileSync(join(root, 'LICENSE'), 'utf8').trim()}`,
+    `CloudForge Agents is built from Orca (https://github.com/stablyai/orca), MIT License:\n\n${readFileSync(join(root, 'LICENSE'), 'utf8').trim()}`,
     `Node.js ${NODE_RUNTIME_PIN.version}\n\n${(await nodeLicense()).trim()}`,
     ...serverPackages(),
     `Packages in the interface\n\n${readFileSync(web, 'utf8').trim()}`
