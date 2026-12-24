@@ -1,7 +1,11 @@
-# CloudForge edition
+# CloudForge Orca
 
-CloudForge shows Orca's web interface as the Agents tab of its AI Studio and runs `orcad` behind it. This fork keeps
-the difference small so that new Orca versions can be merged.
+This repository is CloudForge Orca, CloudForge's version of Orca. CloudForge shows its web interface as the CloudForge
+Agents window and runs `orcad` behind it. The difference to Orca stays small so that new versions can be merged.
+
+- In the CloudForge app the name is "CloudForge Agents". Never show "Orca" there. Licence notices keep it.
+- The internal names (`orca` in package.json, `orcad`, `ORCA_EDITION`) stay as they are, because every merge would
+  conflict with a change to them.
 
 - `ORCA_EDITION=cloudforge` when building the web client turns the edition on. Without it every build is plain Orca.
 - `src/renderer/src/lib/edition/`: name, agent label, defaults, and the bridge to the panel around the frame (colour
@@ -20,5 +24,17 @@ It builds the web client with the edition and the server for the system it runs 
 licences and a manifest in `out/cloudforge-agents/<target>-<commit>`. Build on the system it is for, because the terminal
 add-on is native. CloudForge's packaging script takes that folder as `-AgentStudioDir`; a development build takes it as
 the setting `cloudforge.aiStudio.agentsPath`.
+
+## Taking in a new Orca version
+
+```sh
+git fetch --unshallow   # only in a shallow clone
+git remote add upstream https://github.com/stablyai/orca   # once
+git fetch upstream main && git merge upstream/main
+pnpm install && pnpm tc:web && pnpm run build:cloudforge-agents
+```
+
+Merge, never rebase. Conflicts should stay inside the `edition` folder and the places that read it. The build then has
+to start: CloudForge's `build/cloudforge/checkAiStudio.ts` tests that.
 
 Orca is MIT licensed, Copyright (c) Lovecast Inc. See [LICENSE](../../LICENSE).
