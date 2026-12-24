@@ -113,6 +113,12 @@ mkdirSync(bundle, { recursive: true })
 for (const folder of ['orcad', 'web', node]) {
   cpSync(join(out, folder), join(bundle, folder), { recursive: true })
 }
+// The server is CommonJS. CloudForge puts it below a package.json that says "type": "module", and Node would then
+// read every .js file here as an ES module and stop at the first `require`.
+writeFileSync(
+  join(bundle, 'orcad', 'package.json'),
+  `${JSON.stringify({ private: true, type: 'commonjs' }, null, 2)}\n`
+)
 cpSync(join(root, 'LICENSE'), join(bundle, 'LICENSE'))
 writeFileSync(join(bundle, 'THIRD-PARTY-NOTICES.txt'), `${text}\n`)
 const manifest = {
