@@ -5,8 +5,16 @@ import {
   terminalCustomThemeToXtermTheme
 } from '../../../../../shared/terminal-themes/terminal-custom-themes'
 import type { TerminalCustomTheme } from '../../../../../shared/terminal-themes/terminal-custom-themes'
-import { resolveTerminalPalette } from '../../../../../shared/terminal-themes/terminal-theme-selection'
-import type { TerminalPaletteSettings } from '../../../../../shared/terminal-themes/terminal-theme-selection'
+import {
+  DEFAULT_TERMINAL_THEME_DARK,
+  DEFAULT_TERMINAL_THEME_LIGHT,
+  resolveTerminalPalette
+} from '../../../../../shared/terminal-themes/terminal-theme-selection'
+import { hasTerminalColorOverrides } from '../../../../../shared/terminal-themes/terminal-color-overrides'
+import type {
+  TerminalPaletteSettings,
+  TerminalThemeSelection
+} from '../../../../../shared/terminal-themes/terminal-theme-selection'
 import {
   disambiguatedContentPluginNames,
   disambiguatedPluginContentLabels
@@ -16,6 +24,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import type { PluginTerminalThemeRegistration } from '../../../../../shared/plugins/artifacts/plugin-terminal-theme-artifact'
 import type { Translate } from '../../../i18n/use-translate'
 import { getForcedColorsPalette } from '@/hooks/theme/use-forced-colors-palette'
+import { getEditionHostTheme } from '@/lib/edition/edition-host-theme'
 import {
   FORCED_COLORS_MINIMUM_CONTRAST_RATIO,
   withForcedColors,
@@ -93,6 +102,21 @@ export function getAvailableTerminalThemeOptions(
   return [...builtinOptions, ...customOptions, ...pluginOptions]
 }
 
+/** The workbench's terminal colors, while the terminal still has the theme and colors Orca starts with. */
+function workbenchTerminalTheme(
+  settings: TerminalPaletteSettings,
+  { mode, useLightVariant, themeName }: TerminalThemeSelection
+): ITheme | null {
+  const host = getEditionHostTheme()
+  const slot = useLightVariant ? 'light' : 'dark'
+  return host?.base === mode &&
+    slot === mode &&
+    themeName === (useLightVariant ? DEFAULT_TERMINAL_THEME_LIGHT : DEFAULT_TERMINAL_THEME_DARK) &&
+    !hasTerminalColorOverrides(settings, slot)
+    ? host.terminal
+    : null
+}
+
 export function resolveEffectiveTerminalAppearance(
   settings: Pick<
     GlobalSettings,
@@ -129,7 +153,9 @@ export function resolveEffectiveTerminalAppearance(
     sourceTheme: settings.theme,
     themeName,
     dividerColor,
-    theme: forcedColors ? withForcedColors(theme, forcedColors) : theme,
+    theme: forcedColors
+      ? withForcedColors(theme, forcedColors)
+      : (workbenchTerminalTheme(settings, { mode, useLightVariant, themeName }) ?? theme),
     systemPrefersDark,
     forcedColors: forcedColors !== null
   }
