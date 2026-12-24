@@ -15,6 +15,7 @@ import {
   resolveDocumentTheme
 } from './document-theme'
 import { browserColorProbe } from './plugin-theme-tokens'
+import { useEditionHostTheme, type EditionHostTheme } from '../../lib/edition/edition-host-theme'
 import { syncTitleBarOverlayColors } from '../chrome/sync-title-bar-overlay-colors'
 import {
   resolvePaintedTheme,
@@ -58,7 +59,7 @@ export type AppThemePaintState = {
   theme: GlobalSettings['theme'] | undefined
   dark: boolean
   requestedDark: boolean
-  appTheme: TerminalAppTheme | PluginThemeRegistration | null
+  appTheme: TerminalAppTheme | PluginThemeRegistration | EditionHostTheme | null
   pluginTheme: PluginThemeRegistration | null
   pluginThemes: PluginThemeRegistration[]
   pluginThemesLoaded: boolean
@@ -85,10 +86,18 @@ export function useAppThemePaint(): AppThemePaintState {
   // Why match the mode, like plugin themes: a capture's --theme paints that mode even where
   // Match Terminal follows a terminal of the other.
   const terminalPaints = terminalTheme !== null && (terminalTheme.base === 'dark') === dark
-  const appTheme = matchTerminal ? (terminalPaints ? terminalTheme : null) : pluginTheme
+  // Why only with nothing picked: a theme chosen in Settings wins over the workbench around this window.
+  const workbenchTheme = useEditionHostTheme()
+  const hostTheme =
+    !selected && workbenchTheme && (workbenchTheme.base === 'dark') === dark ? workbenchTheme : null
+  const appTheme = matchTerminal
+    ? terminalPaints
+      ? terminalTheme
+      : null
+    : (pluginTheme ?? hostTheme)
   // Why Match Terminal needn't wait: it derives from settings alone, not the plugin list.
   const pluginThemesLoaded = usePluginThemeStore((s) => s.loaded)
-  const ready = matchTerminal || pluginThemesLoaded
+  const ready = matchTerminal || hostTheme !== null || pluginThemesLoaded
   const appPainted = useRef<Readonly<Record<string, string>>>({})
 
   useEffect(() => {

@@ -24,7 +24,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
 import { installAppKeyboardRouter } from '../lib/keyboard/app-keyboard-router'
-import { editionText, installCloudForgeEdition } from '../lib/edition/orca-edition'
+import { installCloudForgeEdition } from '../lib/edition/edition-host-bridge'
+import { editionText } from '../lib/edition/orca-edition'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)

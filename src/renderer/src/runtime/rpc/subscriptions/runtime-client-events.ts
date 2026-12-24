@@ -1,4 +1,4 @@
-import { announceEditionReady } from '@/lib/edition/edition-host-bridge'
+import { announceEditionReady } from '@/lib/edition/edition-ready'
 import type {
   RuntimeClientEvent,
   RuntimeClientEventStreamMessage

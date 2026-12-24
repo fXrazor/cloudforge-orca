@@ -1,4 +1,12 @@
-/** Talks to the CloudForge panel that shows this interface in a frame: its colour mode comes in, links to open go out. */
+import {
+  applyCachedPluginAppTheme,
+  applyDocumentTheme
+} from '../../app-shell/appearance/document-theme'
+import { editionHostTheme, getEditionHostTheme, setEditionHostTheme } from './edition-host-theme'
+import { onEditionReady } from './edition-ready'
+import { CLOUDFORGE_EDITION_NAME, isCloudForgeEdition } from './orca-edition'
+
+/** Talks to the CloudForge window that shows this interface in a frame: its theme comes in, links to open go out. */
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 type HostTheme = 'dark' | 'light'
@@ -37,6 +45,25 @@ function followHostTheme(initial: HostTheme): (theme: HostTheme) => void {
   }
 }
 
+/** The colors come with the address, so the first paint has them. */
+function readHostColors(value: unknown): Record<string, unknown> {
+  try {
+    const colors: unknown = typeof value === 'string' ? JSON.parse(value) : value
+    return typeof colors === 'object' && colors !== null ? { ...colors } : {}
+  } catch {
+    return {}
+  }
+}
+
+/** The app paints a theme once its settings have arrived. Until then this one stands, instead of a white page. */
+function paintBeforeSettings(theme: HostTheme): void {
+  applyDocumentTheme(theme, { disableTransitions: false })
+  const host = getEditionHostTheme()
+  if (host) {
+    applyCachedPluginAppTheme(host)
+  }
+}
+
 function outsideUrl(value: string | URL | undefined): string | null {
   try {
     const url = new URL(String(value ?? ''), window.location.href)
@@ -72,35 +99,38 @@ function openLinksInHost(host: Window, hostOrigin: string): void {
   })
 }
 
-let announceReady: (() => void) | null = null
-const readyParts = new Set<'events' | 'session'>()
-
-/** Once the server's events arrive and the saved tabs are back, CloudForge brings its open architecture to the front. */
-export function announceEditionReady(part: 'events' | 'session'): void {
-  readyParts.add(part)
-  if (readyParts.size === 2) {
-    announceReady?.()
-    announceReady = null
-  }
-}
-
-export function installEditionHostBridge(): void {
+function installEditionHostBridge(): void {
   const host = window.parent
   const hostOrigin = window.location.ancestorOrigins?.[0]
   if (host === window || !hostOrigin) {
     return
   }
-  announceReady = () => host.postMessage({ type: 'cloudforge-agents-ready' }, hostOrigin)
-  const initial = asTheme(new URLSearchParams(window.location.search).get('theme'))
+  onEditionReady(() => host.postMessage({ type: 'cloudforge-agents-ready' }, hostOrigin))
+  const search = new URLSearchParams(window.location.search)
+  const initial = asTheme(search.get('theme'))
   const setTheme = initial ? followHostTheme(initial) : null
+  if (initial) {
+    setEditionHostTheme(editionHostTheme(initial, readHostColors(search.get('colors'))))
+    paintBeforeSettings(initial)
+  }
   window.addEventListener('message', (event) => {
     if (event.source !== host || event.data?.type !== 'cloudforge-agents-theme') {
       return
     }
     const theme = asTheme(event.data.theme)
     if (theme) {
+      setEditionHostTheme(editionHostTheme(theme, readHostColors(event.data.colors)))
       setTheme?.(theme)
     }
   })
   openLinksInHost(host, hostOrigin)
+}
+
+export function installCloudForgeEdition(): void {
+  if (!isCloudForgeEdition) {
+    return
+  }
+  document.documentElement.dataset.edition = 'cloudforge'
+  document.title = CLOUDFORGE_EDITION_NAME
+  installEditionHostBridge()
 }
