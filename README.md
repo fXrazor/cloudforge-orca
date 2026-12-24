@@ -1,3 +1,13 @@
+# CloudForge Orca
+
+CloudForge's own version of [Orca](https://github.com/stablyai/orca). It is the server and the interface behind the
+CloudForge Agents window. What is different here, how to build it and how to take in a new Orca version:
+[docs/reference/cloudforge-edition.md](docs/reference/cloudforge-edition.md).
+
+Orca is made by Lovecast Inc. and MIT licensed. Its own read-me follows.
+
+---
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
