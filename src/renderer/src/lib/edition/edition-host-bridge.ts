@@ -3,10 +3,10 @@ import {
   applyDocumentTheme
 } from '../../app-shell/appearance/document-theme'
 import { editionHostTheme, getEditionHostTheme, setEditionHostTheme } from './edition-host-theme'
-import { onEditionReady } from './edition-ready'
+import { onEditionReady, onEditionWorkspace } from './edition-ready'
 import { CLOUDFORGE_EDITION_NAME, isCloudForgeEdition } from './orca-edition'
 
-/** Talks to the CloudForge window that shows this interface in a frame: its theme comes in, links to open go out. */
+/** Talks to the CloudForge window that shows this interface in a frame: its theme comes in, links to open and the chosen project go out. */
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 type HostTheme = 'dark' | 'light'
@@ -106,6 +106,9 @@ function installEditionHostBridge(): void {
     return
   }
   onEditionReady(() => host.postMessage({ type: 'cloudforge-agents-ready' }, hostOrigin))
+  onEditionWorkspace((worktree) =>
+    host.postMessage({ type: 'cloudforge-agents-place', worktree }, hostOrigin)
+  )
   const search = new URLSearchParams(window.location.search)
   const initial = asTheme(search.get('theme'))
   const setTheme = initial ? followHostTheme(initial) : null

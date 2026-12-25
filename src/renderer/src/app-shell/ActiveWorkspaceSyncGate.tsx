@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { announceEditionWorkspace } from '@/lib/edition/edition-ready'
 import { getCachedHasAnyWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -34,6 +36,16 @@ function BotPanelMemory(): null {
   return null
 }
 
+function EditionWorkspaceSync(): null {
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  useEffect(() => {
+    if (activeWorktreeId) {
+      announceEditionWorkspace(activeWorktreeId)
+    }
+  }, [activeWorktreeId])
+  return null
+}
+
 /** Hosts services that track the active workspace, so a switch re-renders these nodes instead of App. */
 export function ActiveWorkspaceSyncGate(): React.JSX.Element {
   // Session readiness never reverts, so mounting at ready matches the old enabled flag.
@@ -51,6 +63,7 @@ export function ActiveWorkspaceSyncGate(): React.JSX.Element {
   return (
     <>
       <ActiveWorkspaceSessionSync />
+      <EditionWorkspaceSync />
       {/* Poll above the removable sidebar to keep rebase/merge badges fresh; wait for session readiness to protect first paint. */}
       {workspaceSessionReady && hasPollableWorktree ? (
         <LazyBackgroundService boundaryId="app.background.git-status-polling">
