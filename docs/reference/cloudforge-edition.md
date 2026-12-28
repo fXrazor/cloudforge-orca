@@ -12,6 +12,12 @@ Agents window and runs `orcad` behind it. The difference to Orca stays small so 
   mode comes in, web links go out). `src/renderer/src/assets/cloudforge-edition.css`: the violet colours.
 - `ORCAD_END_TERMINALS_ON_STOP=1` ends every agent with the server. CloudForge sets it.
 
+## What belongs here
+
+Everything with several agents: teams, one agent leading others, Codex and Claude Code beside CloudForge Agent, tasks that
+wait for each other, worktrees. CloudForge's chat beside the canvas is one agent and points here. Use what Orca has
+(`orca orchestration`, on the path of every agent in the window) and build no second orchestrator in the other repositories.
+
 ## Build
 
 Node 24 and pnpm. `pnpm install`, then:
@@ -35,6 +41,6 @@ pnpm install && pnpm tc:web && pnpm run build:cloudforge-agents
 ```
 
 Merge, never rebase. Conflicts should stay inside the `edition` folder and the places that read it. The build then has
-to start: CloudForge's `build/cloudforge/checkAiStudio.ts` tests that.
+to start, and one agent has to be able to start another (`orca orchestration worker-start`): CloudForge's `build/cloudforge/checkAiStudio.ts` tests that.
 
 Orca is MIT licensed, Copyright (c) Lovecast Inc. See [LICENSE](../../LICENSE).
