@@ -3381,6 +3381,8 @@
   },
   "dashboardPopout": {
     "card": {
+      "leads_one": "Leads {{count}} agent",
+      "leads_other": "Leads {{count}} agents",
       "subagents_one": "{{count}} subagent",
       "subagents_other": "{{count}} subagents"
     }

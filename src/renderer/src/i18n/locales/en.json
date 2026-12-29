@@ -27422,7 +27422,11 @@
         "closed": "Closed review"
       },
       "subagents_one": "{{count}} subagent",
-      "subagents_other": "{{count}} subagents"
+      "subagents_other": "{{count}} subagents",
+      "ledBy": "Led by {{name}}",
+      "leads_one": "Leads {{count}} agent",
+      "leads_other": "Leads {{count}} agents",
+      "leadsWaiting": "{{count}} waiting for you"
     },
     "terminal": {
       "previewUnavailable": "No preview available — open the workspace to view this agent.",

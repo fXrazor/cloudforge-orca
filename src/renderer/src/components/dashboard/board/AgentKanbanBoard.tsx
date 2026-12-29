@@ -22,6 +22,7 @@ import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from './agent-board-fi
 import './agent-board-transitions.css'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentSubjectReadIntent } from '@/attention/agent-subject-read-actions'
+import { agentBoardLineage, type AgentBoardLineage } from './agent-board-lineage'
 import { createDashboardBoardProjection, type DashboardLane } from './agent-board-projection'
 import { dashboardCardIndex } from '../snapshot/dashboard-card-changes'
 import { dashboardBucketLabel } from '@/components/dashboard/dashboard-bucket-label'
@@ -39,6 +40,7 @@ function revealAgentViaPopoutRelay(args: AgentRevealArgs): void {
 function KanbanColumn({
   bucket,
   cards,
+  lineage,
   lane,
   repoIconsByRepoId,
   now,
@@ -47,6 +49,7 @@ function KanbanColumn({
 }: {
   bucket: DashboardBucket
   cards: DashboardCard[]
+  lineage: ReadonlyMap<string, AgentBoardLineage>
   lane: DashboardLane
   repoIconsByRepoId: Record<string, RepoIcon | null> | undefined
   now: number
@@ -83,6 +86,7 @@ function KanbanColumn({
         ) : (
           <AgentKanbanLaneCardList
             cards={cards}
+            lineage={lineage}
             lane={lane}
             scrollElement={scrollElement}
             repoIconsByRepoId={repoIconsByRepoId}
@@ -140,6 +144,7 @@ export function AgentKanbanBoard({
     query,
     filters
   )
+  const lineage = useMemo(() => agentBoardLineage(snapshot.cards), [snapshot.cards])
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!hasRelativeTimestamps) {
@@ -287,6 +292,7 @@ export function AgentKanbanBoard({
                 key={bucket}
                 bucket={bucket}
                 cards={snapshot.cards}
+                lineage={lineage}
                 lane={lanes[bucket]}
                 repoIconsByRepoId={snapshot.repoIconsByRepoId}
                 now={now}
