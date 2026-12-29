@@ -3387,6 +3387,12 @@
       "subagents_other": "{{count}} subagents"
     }
   },
+  "edition": {
+    "agents": {
+      "count_one": "{{count}} agent",
+      "count_other": "{{count}} agents"
+    }
+  },
   "editor": {
     "pdfExport": {
       "errors": {

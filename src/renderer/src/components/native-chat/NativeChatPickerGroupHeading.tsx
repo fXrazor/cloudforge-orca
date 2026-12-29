@@ -1,4 +1,5 @@
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 
 const GROUP_HEADINGS = {
   commands: (t: Translate) => t('components.native-chat.composer.commands', 'Commands'),
@@ -18,7 +19,8 @@ export function PickerGroupHeading({
   const t = useTranslate()
   return (
     <div className="px-2 pb-1 pt-1.5 text-2xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-      {GROUP_HEADINGS[kind](t)}
+      {/* CloudForge lists agents where Orca lists bots. */}
+      {GROUP_HEADINGS[isCloudForgeEdition && kind === 'bots' ? 'agents' : kind](t)}
     </div>
   )
 }

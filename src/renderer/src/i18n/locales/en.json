@@ -1112,6 +1112,18 @@
       }
     }
   },
+  "edition": {
+    "agents": {
+      "reviewer": "Checks the design for security and reliability",
+      "writer": "Writes pages, decisions and runbooks",
+      "own": "Your own agent",
+      "count_one": "{{count}} agent",
+      "count_other": "{{count}} agents",
+      "noMatch": "No matching agents or files",
+      "program": "Takes a part in a chat of its own and reports back",
+      "placeholder": "Ask anything, @ for agents and files, / for commands"
+    }
+  },
   "editor": {
     "recoveredText": {
       "openedTitle": "Recovered unsaved text from {{workspace}}",

@@ -98,7 +98,7 @@ async function notices() {
 
 if (!process.argv.includes('--assemble-only')) {
   await build('web-build/execution/run-vite-web-build.mjs', { ORCA_EDITION: 'cloudforge' })
-  await build('orcad-distribution/prebuilds/build-orcad-node.mjs')
+  await build('orcad-distribution/prebuilds/build-orcad-node.mjs', { ORCA_EDITION: 'cloudforge' })
 }
 
 const runtime = NODE_RUNTIME_ASSETS[target].executableSha256

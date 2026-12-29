@@ -4,6 +4,7 @@ import {
 } from '../../app-shell/appearance/document-theme'
 import { editionHostTheme, getEditionHostTheme, setEditionHostTheme } from './edition-host-theme'
 import { onEditionReady, onEditionWorkspace } from './edition-ready'
+import { setEditionOwnAgents } from './edition-own-agents'
 import { CLOUDFORGE_EDITION_NAME, isCloudForgeEdition } from './orca-edition'
 
 /** Talks to the CloudForge window that shows this interface in a frame: its theme comes in, links to open and the chosen project go out. */
@@ -117,7 +118,13 @@ function installEditionHostBridge(): void {
     paintBeforeSettings(initial)
   }
   window.addEventListener('message', (event) => {
-    if (event.source !== host || event.data?.type !== 'cloudforge-agents-theme') {
+    if (event.source !== host) {
+      return
+    }
+    if (event.data?.type === 'cloudforge-agents-own') {
+      setEditionOwnAgents(event.data.names)
+    }
+    if (event.data?.type !== 'cloudforge-agents-theme') {
       return
     }
     const theme = asTheme(event.data.theme)

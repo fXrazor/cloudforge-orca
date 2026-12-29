@@ -95,6 +95,8 @@ export const ORCAD_PRODUCTION_DEFINES = {
   'import.meta.env.MODE': JSON.stringify(ORCAD_BUILD_MODE),
   // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
   'process.env.ORCA_ORCAD_SLOT_BUNDLE': JSON.stringify('1'),
+  // The edition the server is built for: it names agents in tabs and messages.
+  ORCA_EDITION: JSON.stringify(process.env.ORCA_EDITION ?? ''),
   // Define every dark switch explicitly so shipped orcad builds fold dark-switch branches to false.
   ...darkBuildDefines()
 }

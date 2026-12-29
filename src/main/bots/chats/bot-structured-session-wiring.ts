@@ -41,6 +41,8 @@ import {
   isWorkerSession
 } from './bot-session-instructions'
 import { createBotSessionMentions } from '../turns/bot-session-mentions'
+import { agentMentionContext } from '#shared/agent-launch/catalog/agent-mentions'
+import { messageWords } from '#shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
 import type { BotController } from '../core/bot-controller'
 import type { BotWorkRecord } from '../work/bot-work-record'
 import {
@@ -255,7 +257,7 @@ export function botStructuredSessionWiring(
       offline
     }
   }
-  const mentions = createBotSessionMentions({ botById, ...deps })
+  const botMentions = createBotSessionMentions({ botById, ...deps })
   const sessionInstructions = createBotSessionInstructionsResolver(turnContext, deps)
   return {
     resolveSessionInstructions: (record, ...launch) => {
@@ -358,7 +360,11 @@ export function botStructuredSessionWiring(
           sessionId,
           turnContext.launchUpdate?.(sessionId, ...turn) ?? Promise.resolve(null)
         ),
-      mentions,
+      mentions: async (sessionId, message) => {
+        const agents = agentMentionContext(messageWords(message))
+        const bots = await botMentions(sessionId, message)
+        return [agents, bots].filter(Boolean).join('\n') || null
+      },
       handedOver: (sessionId, message) => {
         deps.work.handedOver(sessionId, message)
         turnContext.handedOver?.(sessionId, message)
