@@ -18,7 +18,7 @@ import type {
 import {
   disambiguatedContentPluginNames,
   disambiguatedPluginContentLabels
-} from '../../../components/plugins/presentation/plugin-name-disambiguation'
+} from '@/lib/plugins/plugin-name-disambiguation'
 import type { ITheme } from '@xterm/xterm'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { PluginTerminalThemeRegistration } from '../../../../../shared/plugins/artifacts/plugin-terminal-theme-artifact'
