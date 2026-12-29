@@ -1,5 +1,9 @@
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 /** Null segments use canonical .agents/skills without a separate placement; IDs match detected Orca agents. */
 type SkillInstallProviderEntry = {
   id: TuiAgent
@@ -208,7 +212,7 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
   },
   {
     id: 'opencode2',
-    displayName: 'OpenCode 2',
+    displayName: cloudForge ? 'CloudForge Agent' : 'OpenCode 2',
     globalSegments: null,
     workspaceSegments: null
   },

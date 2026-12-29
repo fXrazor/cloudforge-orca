@@ -13,6 +13,10 @@ import {
   CLAUDE_MODEL_LIST_STDIN
 } from '../../../agent-session/options/model-catalog/claude-model-list-probe'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 type PrimaryAgentSpecDeps = {
   CLAUDE_THINKING_LEVELS: ThinkingLevel[]
   OPENAI_THINKING_LEVELS: ThinkingLevel[]
@@ -202,7 +206,7 @@ export function buildPrimaryCommitMessageAgentSpecs({
       id: 'opencode2',
       modelFlag: [{ aliases: ['--model', '-m'] }],
       effortFlag: [{ aliases: ['--model', '-m'], modelVariant: true }],
-      label: 'OpenCode 2',
+      label: cloudForge ? 'CloudForge Agent' : 'OpenCode 2',
       binary: 'opencode2',
       promptDelivery: 'stdin',
       buildArgs: ({ model, thinkingLevel }) => [

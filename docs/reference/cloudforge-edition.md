@@ -18,6 +18,7 @@ Agents window and runs `orcad` behind it. The difference to Orca stays small so 
   (`src/shared/agent-launch/catalog/agent-mentions.ts`, in every edition). The others are subagents of the engine.
 - "Ask for approval" and "Full access" are Orca's. What CloudForge Agent asks for is decided in cloudforge-agent
   (`asksForCommands` in its plugin): the engine itself would run every command.
+- `agentCliUpdate` skips `opencode2` in this edition, because CloudForge ships and updates its own bundled engine (`cloudforge-agent.exe`).
 - `ORCAD_END_TERMINALS_ON_STOP=1` ends every agent with the server. CloudForge sets it.
 
 ## What belongs here
