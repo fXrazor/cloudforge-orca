@@ -77,6 +77,68 @@ function outsideUrl(value: string | URL | undefined): string | null {
   }
 }
 
+const TERRAFORM_ADDRESS =
+  /^(data\.(?:azurerm|aws|google|kubernetes|azuread)_[a-z0-9_]+\.[a-z0-9_-]+|(?:azurerm|aws|google|kubernetes|azuread)_[a-z0-9_]+\.[a-z0-9_-]+|module\.[a-z0-9_-]+)(?:\[[^\]\r\n]+\])?$/
+
+export function terraformAddressOf(text: string): string | null {
+  const match = TERRAFORM_ADDRESS.exec(text.trim())
+  return match ? match[1] : null
+}
+
+function interactiveCode(target: EventTarget | null): HTMLElement | null {
+  const code = target instanceof Element ? target.closest('code') : null
+  if (
+    !(code instanceof HTMLElement) ||
+    code.closest('a, button, input, textarea, [contenteditable]')
+  ) {
+    return null
+  }
+  return code
+}
+
+/** Clicking a Terraform resource address inside an agent reply focuses that block on the CloudForge canvas. */
+function focusResourcesInHost(host: Window, hostOrigin: string): void {
+  document.addEventListener('mouseover', (event) => {
+    const code = interactiveCode(event.target)
+    if (!code) {
+      return
+    }
+    const address = terraformAddressOf(code.textContent ?? '')
+    if (!address) {
+      delete code.dataset.cfAddress
+      return
+    }
+    if (code.dataset.cfAddress !== address) {
+      code.dataset.cfAddress = address
+      if (!code.title) {
+        code.title = 'Show on CloudForge canvas'
+      }
+    }
+  })
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+    if (window.getSelection()?.toString()) {
+      return
+    }
+    const code = interactiveCode(event.target)
+    const address = code ? terraformAddressOf(code.textContent ?? '') : null
+    if (!address) {
+      return
+    }
+    event.preventDefault()
+    host.postMessage({ type: 'cloudforge-agents-reveal', address }, hostOrigin)
+  })
+}
+
 /** The panel's sandbox blocks new windows, so web links are handed to it. It asks before it opens one. */
 function openLinksInHost(host: Window, hostOrigin: string): void {
   const send = (url: string): void =>
@@ -134,6 +196,7 @@ function installEditionHostBridge(): void {
     }
   })
   openLinksInHost(host, hostOrigin)
+  focusResourcesInHost(host, hostOrigin)
 }
 
 export function installCloudForgeEdition(): void {
