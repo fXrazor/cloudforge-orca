@@ -1,6 +1,7 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
+import type { AgentBoardLineage } from './agent-board-lineage'
 import { AgentKanbanCard } from './AgentKanbanCard'
 import {
   focusAgentKanbanCardEdge,
@@ -16,6 +17,7 @@ type PendingTabTarget = { paneKey: string; edge: AgentKanbanCardEdge; origin: Ev
 
 type AgentKanbanLaneCardListProps = {
   cards: DashboardCard[]
+  lineage: ReadonlyMap<string, AgentBoardLineage>
   lane: DashboardLane
   scrollElement: HTMLDivElement | null
   repoIconsByRepoId: Record<string, RepoIcon | null> | undefined
@@ -32,6 +34,7 @@ function laneRow(target: EventTarget): HTMLElement | null {
 /** Window one lane's cards in its existing scroller while keeping lane order, disclosure and Tab order logical. */
 export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
   cards,
+  lineage,
   lane: { indexes, paneKeys, subagentCounts },
   scrollElement,
   repoIconsByRepoId,
@@ -177,6 +180,7 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
           >
             <AgentKanbanCard
               card={card}
+              lineage={lineage.get(card.paneKey)}
               repoIcon={repoIconsByRepoId?.[card.repoId] ?? null}
               now={now}
               subagentsOpen={expandedPaneKeys.has(card.paneKey)}

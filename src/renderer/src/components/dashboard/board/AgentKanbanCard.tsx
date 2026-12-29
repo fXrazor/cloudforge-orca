@@ -1,10 +1,12 @@
 import { memo } from 'react'
 import {
   ChevronRight,
+  CornerDownRight,
   GitMerge,
   GitPullRequest,
   GitPullRequestClosed,
-  GitPullRequestDraft
+  GitPullRequestDraft,
+  Users
 } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
@@ -20,6 +22,7 @@ import {
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import type { AgentBoardLineage } from './agent-board-lineage'
 import { DashboardHostBadge } from './DashboardHostBadge'
 import { AgentCardLastMessages, hasAgentCardLastMessages } from './AgentCardLastMessages'
 
@@ -188,8 +191,43 @@ function sameRepoIcon(a: RepoIcon | null | undefined, b: RepoIcon | null | undef
   return a.src === image.src && a.source === image.source && a.label === image.label
 }
 
+/** The agent this one works for, and the team it leads. */
+function LineageLine({ lineage }: { lineage: AgentBoardLineage }): React.JSX.Element {
+  const t = useTranslate()
+  const { leadName, workers, waiting } = lineage
+  return (
+    <div className="flex w-full items-center gap-2 text-2xs text-muted-foreground">
+      {leadName === undefined ? null : (
+        <span className="inline-flex min-w-0 items-center gap-1">
+          <CornerDownRight className="size-3 shrink-0" aria-hidden />
+          <span className="truncate">
+            {t('dashboardPopout.card.ledBy', 'Led by {{name}}', { name: leadName })}
+          </span>
+        </span>
+      )}
+      {workers === 0 ? null : (
+        <span className="inline-flex shrink-0 items-center gap-1">
+          <Users className="size-3 shrink-0" aria-hidden />
+          {t('dashboardPopout.card.leads', 'Leads {{count}} agents', {
+            count: workers,
+            defaultValue_one: 'Leads {{count}} agent'
+          })}
+          {waiting === 0 ? null : (
+            <span className="text-agent-question-text">
+              {t('dashboardPopout.card.leadsWaiting', '{{count}} waiting for you', {
+                count: waiting
+              })}
+            </span>
+          )}
+        </span>
+      )}
+    </div>
+  )
+}
+
 type AgentKanbanCardProps = {
   card: DashboardCard
+  lineage?: AgentBoardLineage
   /** The card repo's icon. null renders the default folder glyph. */
   repoIcon?: RepoIcon | null
   now: number
@@ -203,6 +241,7 @@ type AgentKanbanCardProps = {
 export const AgentKanbanCard = memo(
   function AgentKanbanCard({
     card,
+    lineage,
     repoIcon = null,
     now,
     subagentsOpen,
@@ -280,6 +319,8 @@ export const AgentKanbanCard = memo(
               <AgentStateDot state={dotState} unread={card.unseen} className="ml-auto" />
             )}
           </div>
+
+          {lineage ? <LineageLine lineage={lineage} /> : null}
 
           {hasAgentCardLastMessages(card) ? (
             <AgentCardLastMessages card={card} clamp />
@@ -368,6 +409,9 @@ export const AgentKanbanCard = memo(
     previous.subagentsOpen === next.subagentsOpen &&
     previous.onToggleSubagents === next.onToggleSubagents &&
     sameCard(previous.card, next.card) &&
+    previous.lineage?.leadName === next.lineage?.leadName &&
+    previous.lineage?.workers === next.lineage?.workers &&
+    previous.lineage?.waiting === next.lineage?.waiting &&
     sameRepoIcon(previous.repoIcon, next.repoIcon) &&
     (displayTimestamp(previous.card) <= 0 ||
       formatStartedAgo(displayTimestamp(previous.card), previous.now) ===

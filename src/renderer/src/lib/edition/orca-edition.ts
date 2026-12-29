@@ -15,7 +15,11 @@ export function editionText(text: string): string {
     : text
 }
 
-/** Bots are Orca's always-on helpers. CloudForge starts without them; the switch in Settings stays. */
-export function editionSettings<T extends { botsEnabled?: boolean }>(defaults: T): T {
-  return isCloudForgeEdition ? { ...defaults, botsEnabled: false } : defaults
+/** CloudForge starts without Orca's always-on Bots and with the board of all agents; both switches stay in Settings. */
+export function editionSettings<
+  T extends { botsEnabled?: boolean; experimentalAgentDashboardPopout?: boolean }
+>(defaults: T): T {
+  return isCloudForgeEdition
+    ? { ...defaults, botsEnabled: false, experimentalAgentDashboardPopout: true }
+    : defaults
 }
