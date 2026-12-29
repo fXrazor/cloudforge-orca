@@ -2,6 +2,7 @@ import type { TuiAgent } from './tui-agent'
 
 // Set by the builds of the interface and of the server for CloudForge, which ships this agent under its own name.
 declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
 const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
 
 /** English names for shared/nonlocalized keybinding surfaces; keep aligned with renderer agent-catalog.tsx labels. */

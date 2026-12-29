@@ -1,4 +1,4 @@
-import { useEditionChatAgents } from '@/lib/edition/edition-chat-agents'
+import { useEditionChatAgents } from './edition-chat-agents'
 import { useContext, useMemo, type ReactNode } from 'react'
 import { botRefKey, isSameBot } from '@/lib/bot-hosts'
 import { useLiveBotHostIds } from '@/lib/bot-host-views'

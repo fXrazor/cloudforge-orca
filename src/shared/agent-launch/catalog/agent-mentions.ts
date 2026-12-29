@@ -1,13 +1,9 @@
 // "@Codex check the network": the person names another agent program for a part of the work. The message
 // then tells the chat's agent, whichever program that is, how to start it and what comes back.
 import type { TuiAgent } from './tui-agent'
-import { TUI_AGENT_DISPLAY_NAMES } from './tui-agent-display-names'
+import { ALL_TUI_AGENTS, TUI_AGENT_DISPLAY_NAMES } from './tui-agent-display-names'
 
-const byName = new Map<string, TuiAgent>()
-for (const [id, name] of Object.entries(TUI_AGENT_DISPLAY_NAMES)) {
-  // SAFETY: the table's own keys.
-  byName.set(name.toLowerCase(), id as TuiAgent)
-}
+const byName = new Map(ALL_TUI_AGENTS.map((id) => [TUI_AGENT_DISPLAY_NAMES[id].toLowerCase(), id]))
 
 // The longest first, so that "@OpenCode 2" is not "@OpenCode" with a number behind it.
 const NAMED = new RegExp(

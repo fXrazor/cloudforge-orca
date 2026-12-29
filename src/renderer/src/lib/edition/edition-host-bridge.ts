@@ -4,7 +4,7 @@ import {
 } from '../../app-shell/appearance/document-theme'
 import { editionHostTheme, getEditionHostTheme, setEditionHostTheme } from './edition-host-theme'
 import { onEditionReady, onEditionWorkspace } from './edition-ready'
-import { setEditionOwnAgents } from './edition-chat-agents'
+import { setEditionOwnAgents } from './edition-own-agents'
 import { CLOUDFORGE_EDITION_NAME, isCloudForgeEdition } from './orca-edition'
 
 /** Talks to the CloudForge window that shows this interface in a frame: its theme comes in, links to open and the chosen project go out. */
