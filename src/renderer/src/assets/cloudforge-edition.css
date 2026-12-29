@@ -34,3 +34,16 @@ html[data-edition='cloudforge'].dark {
   --worktree-sidebar-accent-foreground: #f1edff;
   --worktree-sidebar-ring: #a18cf5;
 }
+
+html[data-edition='cloudforge'] code[data-cf-address] {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 2px;
+}
+
+html[data-edition='cloudforge'] code[data-cf-address]:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 3px;
+}
