@@ -8,6 +8,10 @@ import { consentWrite } from './agent-cli-consent'
 import { localHint } from './agent-cli-installed-version'
 import { cachedTarget } from './agent-cli-auto-update-offer'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 type Fence = ReturnType<typeof captureAgentCliPolicy>
 export function createAgentCliSchedule(
   store: Pick<RuntimeStore, 'onSettingsChanged'>,
@@ -63,7 +67,7 @@ export function createAgentCliSchedule(
             await evaluate(fence)
           }
         }
-        for (const agent of ['codex', 'opencode2'] as const) {
+        for (const agent of (cloudForge ? ['codex'] : ['codex', 'opencode2']) as readonly LocalAgent[]) {
           if (due === timer && automatic(fence) && localHint(agent).version) {
             await evaluate(fence, undefined, agent)
           }

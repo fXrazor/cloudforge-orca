@@ -1,12 +1,16 @@
 import type { AgentCliUpdateAgent } from './agent-cli-update'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 /** The product the user installed, as its own docs name it; desktop and phone translate from these. */
 export const AGENT_CLI_PRODUCT_NAMES: Record<AgentCliUpdateAgent, string> = {
   claude: 'Claude Code',
   codex: 'Codex CLI',
   grok: 'Grok Build',
   opencode: 'OpenCode',
-  opencode2: 'OpenCode 2',
+  opencode2: cloudForge ? 'CloudForge Agent' : 'OpenCode 2',
   omp: 'OMP',
   copilot: 'GitHub Copilot CLI',
   kimi: 'Kimi Code',

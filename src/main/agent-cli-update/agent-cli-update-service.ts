@@ -50,6 +50,10 @@ import { AGENT_CLI_UPDATES_AT_ONCE } from '../../shared/agent-launch/installatio
 import { errorMessage } from '../../shared/errors/error-message'
 import { notifyAgentCliUpdateFinished } from './agent-cli-update-events'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 export { onAgentCliUpdateFinished } from './agent-cli-update-events'
 
 // Each update installs a whole CLI (often through npm); the host's own bound, since a desktop and phones
@@ -79,6 +83,10 @@ async function readAgentCliUpdate(
   settings: AgentCliUpdateSettings,
   list?: AgentCliModelRequirementList
 ): Promise<AgentCliCheck> {
+  // CloudForge ships its own bundled engine under `opencode2`; never offer upstream CLI updates for it.
+  if (cloudForge && agent === 'opencode2') {
+    return null
+  }
   const cli = await findOwnAgentCli(agent, settings)
   if (!cli) {
     return null
@@ -284,6 +292,9 @@ export function runAgentCliUpdate(
   settings: AgentCliUpdateSettings,
   auto?: AutoUpdate
 ): Promise<AgentCliUpdateRunResult> {
+  if (cloudForge && agent === 'opencode2') {
+    return Promise.resolve({ ok: false, output: 'CloudForge Agent is updated with CloudForge.' })
+  }
   const existing = runs.get(agent)
   if (existing) {
     if (!auto && existing.run.auto && !existing.run.started) {

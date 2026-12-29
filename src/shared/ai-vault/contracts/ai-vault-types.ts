@@ -3,6 +3,10 @@ import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 import type { AgentSessionAccountHome } from '../../agent-session/lifecycle/accounts/agent-session-account-home'
 import type { ExecutionHostId, ExecutionHostScope } from '../../execution-host/execution-host'
 
+declare const ORCA_EDITION: string | undefined
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared in every other build; a bare read throws.
+const cloudForge = typeof ORCA_EDITION !== 'undefined' && ORCA_EDITION === 'cloudforge'
+
 export const AI_VAULT_AGENTS = [
   'claude',
   'codebuddy',
@@ -83,7 +87,7 @@ export const AI_VAULT_AGENT_LABELS = {
   rovo: 'Rovo Dev',
   copilot: 'GitHub Copilot',
   opencode: 'OpenCode',
-  opencode2: 'OpenCode 2',
+  opencode2: cloudForge ? 'CloudForge Agent' : 'OpenCode 2',
   zcode: 'ZCode',
   grok: 'Grok',
   openclaw: 'OpenClaw',
