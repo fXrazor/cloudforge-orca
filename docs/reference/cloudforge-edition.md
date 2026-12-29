@@ -12,6 +12,10 @@ Agents window and runs `orcad` behind it. The difference to Orca stays small so 
   mode comes in, web links go out). `src/renderer/src/assets/cloudforge-edition.css`: the violet colours.
 - The board of all agents ("Agent Dashboard") is on from the start in this edition (`editionSettings`). Its cards say who
   leads whom and how many of a team wait for the person (`dashboard/board/agent-board-lineage.ts`, in every edition).
+- "@" in a chat lists agents beside files (`edition-chat-agents.tsx`): the agent programs found on the computer and, in a
+  chat of CloudForge Agent, Reviewer, Writer and the agents the person added, whose names the panel sends
+  (`cloudforge-agents-own`). A message that names a program carries the command that starts it
+  (`src/shared/agent-launch/catalog/agent-mentions.ts`, in every edition). The others are subagents of the engine.
 - "Ask for approval" and "Full access" are Orca's. What CloudForge Agent asks for is decided in cloudforge-agent
   (`asksForCommands` in its plugin): the engine itself would run every command.
 - `ORCAD_END_TERMINALS_ON_STOP=1` ends every agent with the server. CloudForge sets it.
