@@ -1,3 +1,4 @@
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
 import { translate } from '@/i18n/i18n'
 import { FilenameFirstPath } from '@/components/file-actions/file-path-cursor-tooltip'
 import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
@@ -157,6 +158,9 @@ export function nativeChatMentionEmptyText(inRoom: boolean, query = ''): string 
   if (!inRoom) {
     return translate('components.native-chat.composer.noFiles', 'No matching files')
   }
+  if (isCloudForgeEdition) {
+    return translate('edition.agents.noMatch', 'No matching agents or files')
+  }
   return trimmed
     ? translate('components.native-chat.composer.noBotsMatch', 'No bots match "{{query}}"', {
         query: trimmed
@@ -166,8 +170,12 @@ export function nativeChatMentionEmptyText(inRoom: boolean, query = ''): string 
 
 /** What the polite live region says about the `@` rows: pickable bots, and files when listed. */
 export function nativeChatMentionCountText(bots: number, files: number | null): string {
-  const botText =
-    bots === 0
+  const botText = isCloudForgeEdition
+    ? translate('edition.agents.count', '{{count}} agents', {
+        count: bots,
+        defaultValue_one: '{{count}} agent'
+      })
+    : bots === 0
       ? translate('components.native-chat.composer.noBots', 'No bots')
       : translate('components.native-chat.composer.botCount', '{{count}} bots', {
           count: bots,

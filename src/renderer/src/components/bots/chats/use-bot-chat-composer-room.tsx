@@ -1,3 +1,4 @@
+import { useEditionChatAgents } from '@/lib/edition/edition-chat-agents'
 import { useContext, useMemo, type ReactNode } from 'react'
 import { botRefKey, isSameBot } from '@/lib/bot-hosts'
 import { useLiveBotHostIds } from '@/lib/bot-host-views'
@@ -154,9 +155,12 @@ const isOnPairedServer = (bot: Bot): boolean => botMentionServer(bot.hostId) !==
 export function BotChatRoom({
   tabId,
   sessionId,
+  agent,
   children
 }: {
   tabId: string
+  /** The agent of the chat; CloudForge's edition offers it other agents under `@`. */
+  agent?: string
   /** The chat's session, as which its bots' chats are read (the chat itself is never listed). */
   sessionId?: string
   children: ReactNode
@@ -170,6 +174,7 @@ export function BotChatRoom({
       workspaceId={workspaceId ?? undefined}
       hostId={hostId}
       sessionId={sessionId ?? null}
+      agent={agent}
     >
       {children}
     </BotWorkspaceChatRoom>
@@ -182,12 +187,14 @@ export function BotWorkspaceChatRoom({
   workspaceId,
   hostId,
   sessionId,
+  agent,
   children
 }: {
   workspaceId: string | undefined
   hostId: ExecutionHostId | null
   /** The chat's session, as which its bots' chats are read; null reads them as the owner. */
   sessionId: string | null
+  agent?: string
   children: ReactNode
 }): React.JSX.Element {
   const self = useBotForWorkspace(workspaceId ?? null, hostId ?? undefined)
@@ -197,7 +204,15 @@ export function BotWorkspaceChatRoom({
   )
   const ownBot = (self && hostBots.find((bot) => isSameBot(bot, self))) || null
   const picker = useBotChatPicker(hostId, hostBots, ownBot, sessionId)
-  const room = useBotChatComposerRoom(workspaceId ?? undefined, hostId, picker.selfId !== null)
+  const bots = useBotChatComposerRoom(workspaceId ?? undefined, hostId, picker.selfId !== null)
+  const agents = useEditionChatAgents(agent, workspaceId ?? null)
+  const room = useMemo(
+    () =>
+      bots && agents
+        ? { ...bots, mentions: [...agents.mentions, ...bots.mentions] }
+        : (bots ?? agents),
+    [bots, agents]
+  )
   // Bots a draft names show as they are now, room or not: deleted, paused or renamed.
   const mentionTargets = useBotMentionTargets(hostId)
   const chatTitle = useBotChatMentionTitle(hostId)
