@@ -78,7 +78,7 @@ function outsideUrl(value: string | URL | undefined): string | null {
 }
 
 const TERRAFORM_ADDRESS =
-  /^(data\.(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|module\.[a-z0-9_-]+)(?:\[[^\]\r\n]+\])?(?:\.[a-z0-9_]+)?$/
+  /^(data\.(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|module\.[a-z0-9_-]+)(?:\[[^\]\r\n]+\])?(?:\.[a-z0-9_-]+(?:\[[^\]\r\n]+\])?)*$/
 
 export function terraformAddressOf(text: string): string | null {
   const match = TERRAFORM_ADDRESS.exec(text.trim())
