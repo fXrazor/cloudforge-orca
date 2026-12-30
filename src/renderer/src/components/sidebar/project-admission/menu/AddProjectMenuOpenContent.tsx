@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderOpen, Globe, Plus, type LucideIcon } from 'lucide-react'
+import { FolderOpen, Globe, Layers, Plus, Sparkles, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuShortcut
 } from '@/components/ui/dropdown-menu'
+import { isCloudForgeEdition } from '@/lib/edition/orca-edition'
+import { requestEditionCreate } from '@/lib/edition/edition-host-bridge'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { syncSshConfigTargetsPassively } from '@/runtime/hosts/ssh/ssh-config-passive-sync'
@@ -179,6 +182,51 @@ export function AddProjectMenuOpenContent({
           preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
         />
       </div>
+      {isCloudForgeEdition ? (
+        <>
+          <DropdownMenuItem
+            variant={isComboboxRows ? 'combobox' : 'default'}
+            onPointerMove={closeHostSubmenu}
+            onSelect={() => {
+              onCloseMenu()
+              onBeforeLaunchAction?.()
+              requestEditionCreate('architecture')
+            }}
+          >
+            {isComboboxRows ? (
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                <Sparkles className="size-3.5 text-primary" />
+              </span>
+            ) : (
+              <Sparkles className="text-primary" />
+            )}
+            <span className="truncate">
+              {t('cloudforge.newArchitecture', 'New CloudForge architecture…')}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant={isComboboxRows ? 'combobox' : 'default'}
+            onPointerMove={closeHostSubmenu}
+            onSelect={() => {
+              onCloseMenu()
+              onBeforeLaunchAction?.()
+              requestEditionCreate('project')
+            }}
+          >
+            {isComboboxRows ? (
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                <Layers className="size-3.5 text-muted-foreground" />
+              </span>
+            ) : (
+              <Layers />
+            )}
+            <span className="truncate">
+              {t('cloudforge.newProject', 'New CloudForge project…')}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>
+      ) : null}
       {ACTION_ITEMS.map(({ action, Icon, label, showShortcut }) => (
         <DropdownMenuItem
           key={action}
