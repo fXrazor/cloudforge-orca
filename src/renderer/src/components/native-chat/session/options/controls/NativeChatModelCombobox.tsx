@@ -22,6 +22,8 @@ import { sayNativeChatSessionOptionTranslated as say } from './native-chat-sessi
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { modelPickerSections } from '../../../../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
 import { AgentPickerModelRow } from '../../../../agent/AgentPickerModelRow'
+import { AgentPickerFreeFilterBar } from '../../../../agent/AgentPickerFreeFilterBar'
+import { isFreeModel } from '../../../../agent/agent-picker-model-label'
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 import { useSetupModelHighlight } from '../../../../agent/use-setup-model-highlight'
@@ -62,15 +64,35 @@ export function NativeChatModelCombobox({
   const search = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
+  const [freeOnly, setFreeOnly] = useState(false)
+  const freeCount = useMemo(
+    () =>
+      choices.filter((choice) =>
+        isFreeModel(nativeChatSessionChoiceLabel(choice, say), choice.value)
+      ).length,
+    [choices]
+  )
+  const activeFreeOnly = freeOnly && freeCount > 0 && freeCount < choices.length
+  const visibleChoices = useMemo(
+    () =>
+      activeFreeOnly
+        ? choices.filter((choice) =>
+            isFreeModel(nativeChatSessionChoiceLabel(choice, say), choice.value)
+          )
+        : choices,
+    [activeFreeOnly, choices]
+  )
   const [legacyExpanded, toggleLegacy] = useLegacyModelsExpanded(
-    choices.some((choice) => choice.value === currentValue && choice.legacy)
+    visibleChoices.some((choice) => choice.value === currentValue && choice.legacy)
   )
   const matcher = useMemo(() => nativeChatModelSearchMatcher(query), [query])
   // A query of only "/" or "-" filters nothing, so it browses rather than revealing search-only rows.
   const searching = matcher !== null
   // Built on a list's first search and reused after; cmdk asks for every row on every keystroke.
   const searchTexts = searching
-    ? nativeChatModelSearchIndex(choices, (choice) => nativeChatSessionChoiceLabel(choice, say))
+    ? nativeChatModelSearchIndex(visibleChoices, (choice) =>
+        nativeChatSessionChoiceLabel(choice, say)
+      )
     : null
   // Why not cmdk's scorer: it matches scattered letters and reorders the host's list.
   const modelChoiceFilter = (value: string, search: string, keywords?: string[]): number => {
@@ -82,7 +104,7 @@ export function NativeChatModelCombobox({
     return matches(text) ? 1 : 0
   }
   const sections = modelPickerSections({
-    models: choices,
+    models: visibleChoices,
     current: currentValue,
     query: searching ? query : '',
     expanded: legacyExpanded
@@ -139,12 +161,18 @@ export function NativeChatModelCombobox({
           value={query}
           onValueChange={setQuery}
         />
+        <AgentPickerFreeFilterBar
+          totalCount={choices.length}
+          freeCount={freeCount}
+          freeOnly={activeFreeOnly}
+          onChange={setFreeOnly}
+        />
         {readOnly && readOnlyReason ? (
           <div className="px-3 py-1.5 text-xs text-muted-foreground">{readOnlyReason}</div>
         ) : null}
         <CommandList
           animateHeight
-          className="max-h-[min(233px,60vh)] h-[min(var(--cmdk-list-height),233px,60vh)]"
+          className="max-h-[min(320px,60vh)] h-[min(var(--cmdk-list-height),320px,60vh)]"
           // cmdk rows override inherited aria-disabled, so announce pending writes on the list too.
           aria-busy={busy}
           // Keep focus in search; model changes can remove or disable the clicked option.

@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { AgentLaunchTextModelDefault } from './AgentLaunchTextModelDefault'
 import { piModelProviderDetail } from './agent-launch-model-label'
 import { AgentPickerModelRow } from './AgentPickerModelRow'
+import { AgentPickerFreeFilterBar } from './AgentPickerFreeFilterBar'
+import { isFreeModel } from './agent-picker-model-label'
 import {
   agentLaunchSetupModelFilter,
   agentLaunchSetupModelRows
@@ -115,6 +117,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
     }
   }
   const [modelQuery, setModelQuery] = useState(props.initialQuery ?? '')
+  const [freeOnly, setFreeOnly] = useState(false)
   const updateModelQuery = (query: string) => {
     setModelQuery(query)
     props.onSearchQueryChange?.(query)
@@ -122,11 +125,23 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const state = useAgentLaunchSetupState(entry, draft, disabled, props.effortDefault ?? true)
   const { models, currentModel, hasModels, catalogPending, catalogMessage, modelInArguments } =
     state
+  const visibleCatalogModels = models.filter((model) => !model.hidden)
+  const freeModelCount = visibleCatalogModels.filter((model) =>
+    isFreeModel(model.label, model.id)
+  ).length
+  const activeFreeOnly =
+    freeOnly && freeModelCount > 0 && freeModelCount < visibleCatalogModels.length
+  const filteredModels = activeFreeOnly
+    ? models.filter((model) => isFreeModel(model.label, model.id))
+    : models
   const modelPicksDisabled = state.modelDisabled
   useDemandSetupModelEfforts(entry, currentModel)
   const installed = entry.surfaces.length > 0
-  const { searching, results, agentResults, choices, choiceResults, startKey } =
+  const { searching, results: rawResults, agentResults, choices, choiceResults, startKey } =
     useAgentPickerSearch(search, modelQuery)
+  const results = activeFreeOnly
+    ? rawResults.filter((setup) => isFreeModel(setup.model.label, setup.model.id))
+    : rawResults
   const emptyMode = props.suppressEmptySearch
     ? 'none'
     : searching && !results.length && !agentResults.length && !choiceResults.length
@@ -137,12 +152,16 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const choiceList = useRef<HTMLDivElement>(null)
   const flatModelList = Boolean(props.flatModelList)
   const [legacyExpanded, toggleLegacy] = useLegacyModelsExpanded(
-    !flatModelList && models.some((model) => model.id === currentModel && model.isLegacy)
+    !flatModelList && filteredModels.some((model) => model.id === currentModel && model.isLegacy)
   )
+  const activeCurrentModel =
+    activeFreeOnly && currentModel && !filteredModels.some((model) => model.id === currentModel)
+      ? undefined
+      : currentModel
   const modelRows = agentLaunchSetupModelRows(
     entry.agent,
-    searching ? [] : models,
-    currentModel,
+    searching ? [] : filteredModels,
+    activeCurrentModel,
     modelQuery,
     flatModelList || legacyExpanded,
     modelInArguments
@@ -298,13 +317,19 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           ) : (
             <div className={isSwitcher ? 'shrink-0' : 'shrink-0 px-2 pt-2 pb-1'}>{searchInput}</div>
           )}
+          <AgentPickerFreeFilterBar
+            totalCount={visibleCatalogModels.length}
+            freeCount={freeModelCount}
+            freeOnly={activeFreeOnly}
+            onChange={setFreeOnly}
+          />
           {!installed && !searching ? (
             <AgentLaunchInstallPrompt entry={entry} />
           ) : (
             <CommandList
               {...listScrollReveal}
               animateHeight
-              className="max-h-56 min-h-0 scroll-py-0"
+              className="max-h-72 min-h-0 scroll-py-0"
               data-focus-behavior="page"
               aria-busy={props.optionWriteInFlight}
             >

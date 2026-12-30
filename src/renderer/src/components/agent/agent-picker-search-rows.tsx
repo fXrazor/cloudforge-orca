@@ -8,6 +8,7 @@ import { translateClaudeBuiltinModelDescription } from '../../../../shared/agent
 import { translateGrokBuiltinModelDescription } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-grok'
 import { piModelProviderDetail } from './agent-launch-model-label'
 import { AgentDefaultContextMenu } from './agent-combobox-items'
+import { splitFreeModelLabel } from './agent-picker-model-label'
 import { chatUnavailableLabel, entrySetupLabel } from './launch-menu/agent-menu-row-presentation'
 import { HighlightedText } from '@/components/worktree-jump/rows/worktree-jump-palette-row-content'
 import {
@@ -174,7 +175,8 @@ export function AgentPickerSearchResults({
         const effort = setup.model.efforts.find(
           (choice) => choice.value === setup.choices.options?.effort
         )
-        const label = [setup.model.label, effort?.label].filter(Boolean).join(' · ')
+        const shown = splitFreeModelLabel(setup.model.label, setup.model.id)
+        const label = [shown.name, effort?.label].filter(Boolean).join(' · ')
         const provider = piModelProviderDetail(setup.entry, setup.model)
         const detail = details.get(setup)
         return (
@@ -190,8 +192,8 @@ export function AgentPickerSearchResults({
           >
             <AgentVariantIcon agent={setup.entry.agent} size={14} className="size-3.5 shrink-0" />
             {provider ? (
-              <span className="flex min-w-0 flex-1 items-baseline" title={`${label} ${provider}`}>
-                <span className="min-w-0 truncate">{highlight(setup.model.label)}</span>
+              <span className="flex min-w-0 flex-1 items-baseline" title={`${setup.model.label} ${provider}`}>
+                <span className="min-w-0 truncate">{highlight(shown.name)}</span>
                 {effort ? (
                   <span className="shrink-0 whitespace-pre">{highlight(` · ${effort.label}`)}</span>
                 ) : null}
@@ -201,8 +203,8 @@ export function AgentPickerSearchResults({
               </span>
             ) : (
               <span
-                className="min-w-0 flex-1 truncate"
-                title={detail ? `${label} ${detail}` : label}
+                className="line-clamp-2 min-w-0 flex-1 whitespace-normal"
+                title={detail ? `${setup.model.label} ${detail}` : setup.model.label}
               >
                 {highlight(label)}
                 {detail ? (
@@ -210,6 +212,14 @@ export function AgentPickerSearchResults({
                 ) : null}
               </span>
             )}
+            {shown.free ? (
+              <span
+                data-free-tag=""
+                className="shrink-0 rounded-[4px] bg-emerald-500/15 px-[5px] py-px text-[10.5px] font-medium leading-[14px] text-emerald-700 dark:text-emerald-300"
+              >
+                {t('agentPicker.freeTag', 'Free')}
+              </span>
+            ) : null}
             {showLegacyTag && setup.model.isLegacy ? (
               <span
                 data-legacy-tag=""
