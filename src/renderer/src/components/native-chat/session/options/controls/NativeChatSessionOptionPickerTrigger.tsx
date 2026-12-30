@@ -43,7 +43,7 @@ export function NativeChatSessionOptionPickerTrigger({
             aria-label={props.accessibleName}
             aria-description={props.ariaDescription || undefined}
             aria-disabled={props.disabled || undefined}
-            className={props.agentIcon ? 'max-w-72' : 'max-w-64'}
+            className="max-w-[28rem]"
             onClick={(event) => {
               if (props.disabled) {
                 event.preventDefault()
