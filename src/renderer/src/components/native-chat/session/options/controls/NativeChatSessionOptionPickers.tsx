@@ -304,11 +304,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         align="end"
         side="top"
         collisionPadding={8}
-        className={
-          harnessSwitch
-            ? 'flex w-[min(26rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col'
-            : 'flex w-96 max-w-(--radix-popover-content-available-width) flex-col'
-        }
+        className="flex w-[min(40rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col"
         onOpenAutoFocus={(event) => {
           const content = event.currentTarget
           const optionId = requestedOptionId
