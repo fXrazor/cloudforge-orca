@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { CommandItem } from '@/components/ui/command'
 import { useTranslate } from '@/i18n/use-translate'
+import { splitFreeModelLabel } from './agent-picker-model-label'
 
 /**
  * One model row in the agent picker, for every agent: the live chat's own list and every other
@@ -26,6 +27,7 @@ export function AgentPickerModelRow({
   onSelect: () => void
 }) {
   const t = useTranslate()
+  const shown = splitFreeModelLabel(label)
   return (
     <CommandItem
       value={value}
@@ -39,10 +41,18 @@ export function AgentPickerModelRow({
       onMouseDown={(event) => event.preventDefault()}
     >
       <span
-        className="flex min-w-0 flex-1 items-baseline gap-2"
+        className="flex min-w-0 flex-1 items-center gap-2"
         title={detail ? `${label} ${detail}` : label}
       >
-        <span className="min-w-0 truncate">{label}</span>
+        <span className="line-clamp-2 min-w-0 whitespace-normal">{shown.name}</span>
+        {shown.free ? (
+          <span
+            data-free-tag=""
+            className="shrink-0 rounded-[4px] bg-foreground/7 px-[5px] py-px text-[10.5px] leading-[14px] text-foreground"
+          >
+            {t('agentPicker.freeTag', 'Free')}
+          </span>
+        ) : null}
         {/* The name gives way first, so long shared names keep their providers apart. */}
         {detail ? (
           <span className="min-w-0 shrink-[0.2] truncate text-xs text-muted-foreground">
