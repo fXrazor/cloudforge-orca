@@ -78,7 +78,7 @@ function outsideUrl(value: string | URL | undefined): string | null {
 }
 
 const TERRAFORM_ADDRESS =
-  /^(data\.(?:azurerm|aws|google|kubernetes|azuread)_[a-z0-9_]+\.[a-z0-9_-]+|(?:azurerm|aws|google|kubernetes|azuread)_[a-z0-9_]+\.[a-z0-9_-]+|module\.[a-z0-9_-]+)(?:\[[^\]\r\n]+\])?$/
+  /^(data\.(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|(?:azurerm|aws|google|kubernetes|azuread|random|tls|helm|null|local|time|archive|external|http)_[a-z0-9_]+\.[a-z0-9_-]+|module\.[a-z0-9_-]+)(?:\[[^\]\r\n]+\])?(?:\.[a-z0-9_]+)?$/
 
 export function terraformAddressOf(text: string): string | null {
   const match = TERRAFORM_ADDRESS.exec(text.trim())
@@ -89,7 +89,7 @@ function interactiveCode(target: EventTarget | null): HTMLElement | null {
   const code = target instanceof Element ? target.closest('code') : null
   if (
     !(code instanceof HTMLElement) ||
-    code.closest('a, button, input, textarea, [contenteditable]')
+    code.closest('pre, a, button, input, textarea, [contenteditable]')
   ) {
     return null
   }
