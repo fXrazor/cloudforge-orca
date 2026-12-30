@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitFreeModelLabel } from './agent-picker-model-label'
+import { isFreeModel, splitFreeModelLabel } from './agent-picker-model-label'
 
 describe('splitFreeModelLabel', () => {
   it('keeps Free off the end of a long CloudForge name', () => {
@@ -17,10 +17,36 @@ describe('splitFreeModelLabel', () => {
     })
   })
 
+  it('recognizes OpenRouter (free) markers and :free / -free model ids', () => {
+    expect(
+      splitFreeModelLabel('CloudForge models / NVIDIA: Nemotron 3 Nano 30B (free) (OpenRouter)')
+    ).toEqual({
+      name: 'CloudForge models / NVIDIA: Nemotron 3 Nano 30B (OpenRouter)',
+      free: true
+    })
+    expect(splitFreeModelLabel('Google: Gemma 4 31B (free)')).toEqual({
+      name: 'Google: Gemma 4 31B',
+      free: true
+    })
+    expect(
+      splitFreeModelLabel(
+        'CloudForge models / NVIDIA: Nemotron 3 Nano 30B',
+        'cloudforge/cloudforge-openrouter-nvidia-nemotron-3-nano-30b-free'
+      )
+    ).toEqual({
+      name: 'CloudForge models / NVIDIA: Nemotron 3 Nano 30B',
+      free: true
+    })
+    expect(isFreeModel('DeepSeek R1', 'openrouter/deepseek/deepseek-r1:free')).toBe(true)
+  })
+
   it('leaves a paid name whole', () => {
     expect(splitFreeModelLabel('CloudForge models / Amazon Ergo (OpenRouter)')).toEqual({
       name: 'CloudForge models / Amazon Ergo (OpenRouter)',
       free: false
     })
+    expect(isFreeModel('CloudForge models / Amazon Ergo (OpenRouter)', 'cloudforge/amazon-ergo')).toBe(
+      false
+    )
   })
 })

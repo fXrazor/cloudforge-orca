@@ -27,11 +27,12 @@ export function AgentPickerModelRow({
   onSelect: () => void
 }) {
   const t = useTranslate()
-  const shown = splitFreeModelLabel(label)
+  const shown = splitFreeModelLabel(label, value)
+  const keywords = [label, ...(detail ? [detail] : []), ...(shown.free ? ['free'] : [])]
   return (
     <CommandItem
       value={value}
-      keywords={detail ? [label, detail] : [label]}
+      keywords={keywords}
       selection="palette"
       disabled={disabled}
       data-current={current}
@@ -48,7 +49,7 @@ export function AgentPickerModelRow({
         {shown.free ? (
           <span
             data-free-tag=""
-            className="shrink-0 rounded-[4px] bg-foreground/7 px-[5px] py-px text-[10.5px] leading-[14px] text-foreground"
+            className="shrink-0 rounded-[4px] bg-emerald-500/15 px-[5px] py-px text-[10.5px] font-medium leading-[14px] text-emerald-700 dark:text-emerald-300"
           >
             {t('agentPicker.freeTag', 'Free')}
           </span>
