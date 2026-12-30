@@ -40,6 +40,13 @@ export function useEditionChatAgents(
               t('edition.agents.reviewer', 'Checks the design for security and reliability')
             ),
             inside('Writer', t('edition.agents.writer', 'Writes pages, decisions and runbooks')),
+            inside(
+              'Troubleshooter',
+              t(
+                'edition.agents.troubleshooter',
+                'Finds the cause of a Terraform, deployment or cloud error'
+              )
+            ),
             ...added.map((name) => inside(name, t('edition.agents.own', 'Your own agent')))
           ]
         : []),
