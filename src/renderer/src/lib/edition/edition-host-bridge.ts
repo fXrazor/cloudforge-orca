@@ -162,12 +162,24 @@ function openLinksInHost(host: Window, hostOrigin: string): void {
   })
 }
 
+let hostBridgeTarget: { host: Window; origin: string } | null = null
+
+/** Asks the enclosing CloudForge Workbench to create a brand-new architecture or project and open it here. */
+export function requestEditionCreate(kind: 'architecture' | 'project'): boolean {
+  if (!isCloudForgeEdition || !hostBridgeTarget) {
+    return false
+  }
+  hostBridgeTarget.host.postMessage({ type: 'cloudforge-agents-create', kind }, hostBridgeTarget.origin)
+  return true
+}
+
 function installEditionHostBridge(): void {
   const host = window.parent
   const hostOrigin = window.location.ancestorOrigins?.[0]
   if (host === window || !hostOrigin) {
     return
   }
+  hostBridgeTarget = { host, origin: hostOrigin }
   onEditionReady(() => host.postMessage({ type: 'cloudforge-agents-ready' }, hostOrigin))
   onEditionWorkspace((worktree) =>
     host.postMessage({ type: 'cloudforge-agents-place', worktree }, hostOrigin)
